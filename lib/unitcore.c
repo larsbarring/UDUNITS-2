@@ -2621,9 +2621,13 @@ timestampInitConverterToProduct(
     ut_unit* const	unit)
 {
     /*
-     * This function is never called.
+     * Values in a timestamp unit can't be converted to its underlying
+     * product-unit. This is reached when a timestamp unit is nested in another
+     * unit, e.g. "(s since 2000-01-01) @ 9" or "lg(re (s since 1))".
      */
-    assert(0);
+    ut_set_status(UT_MEANINGLESS);
+    ut_handle_error_message("Can't convert a timestamp unit nested in "
+	"another unit");
 
     return -1;
 }
@@ -2643,9 +2647,13 @@ timestampInitConverterFromProduct(
     ut_unit* const	unit)
 {
     /*
-     * This function is never called.
+     * Values in a timestamp unit can't be converted from its underlying
+     * product-unit. This is reached when a timestamp unit is nested in another
+     * unit, e.g. "(s since 2000-01-01) @ 9" or "lg(re (s since 1))".
      */
-    assert(0);
+    ut_set_status(UT_MEANINGLESS);
+    ut_handle_error_message("Can't convert a timestamp unit nested in "
+	"another unit");
 
     return -1;
 }

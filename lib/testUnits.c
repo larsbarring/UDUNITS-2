@@ -1358,6 +1358,31 @@ test_utAreConvertible(void)
         }
     }
 
+    /* Issue #205: converting a timestamp unit nested in an offset or a log
+     * unit failed an assertion ("This function is never called"). */
+    {
+        ut_unit* offsetTs = ut_offset(secondsSinceTheEpoch, 9);
+        ut_unit* laterTs = ut_offset_by_time(second, 100);
+        ut_unit* logTs = ut_log(10, secondsSinceTheEpoch);
+        ut_unit* logLaterTs = ut_log(10, laterTs);
+
+        CU_ASSERT_PTR_NOT_NULL_FATAL(offsetTs);
+        CU_ASSERT_PTR_NOT_NULL_FATAL(logTs);
+        CU_ASSERT_PTR_NOT_NULL_FATAL(logLaterTs);
+
+        CU_ASSERT_PTR_NULL(ut_get_converter(offsetTs, second));
+        CU_ASSERT_EQUAL(ut_get_status(), UT_MEANINGLESS);
+        CU_ASSERT_PTR_NULL(ut_get_converter(second, offsetTs));
+        CU_ASSERT_EQUAL(ut_get_status(), UT_MEANINGLESS);
+        CU_ASSERT_PTR_NULL(ut_get_converter(logTs, logLaterTs));
+        CU_ASSERT_EQUAL(ut_get_status(), UT_MEANINGLESS);
+
+        ut_free(logLaterTs);
+        ut_free(logTs);
+        ut_free(laterTs);
+        ut_free(offsetTs);
+    }
+
     CU_ASSERT_EQUAL(ut_are_convertible(NULL, meter), 0);
     CU_ASSERT_EQUAL(ut_get_status(), UT_BAD_ARG);
 }
