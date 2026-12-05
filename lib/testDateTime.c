@@ -246,12 +246,17 @@ static void assert_timestamps_equivalent(const char* a, const char* b)
     double delta = cv_convert_double(cv, 0.0);
 
     /* Derive the tolerance from the magnitude of one side's origin (its value
-       on the ut_encode_time scale), obtained by converting to the base second
-       unit. Both origins are equal to within rounding, so either side works. */
-    cv_converter* cvm = ut_get_converter(ua, second_unit);
+       on the ut_encode_time scale), obtained by converting to seconds since
+       the origin of that scale. Both origins are equal to within rounding, so
+       either side works. (A timestamp unit can't be converted to the plain
+       second; see issue #205.) */
+    ut_unit* encoded = ut_offset_by_time(second_unit, 0.0);
+    CU_ASSERT_PTR_NOT_NULL_FATAL(encoded);
+    cv_converter* cvm = ut_get_converter(ua, encoded);
     CU_ASSERT_PTR_NOT_NULL_FATAL(cvm);
     double eps = ts_eps(cv_convert_double(cvm, 0.0));
     cv_free(cvm);
+    ut_free(encoded);
 
     if (fabs(delta) > eps) {
         fprintf(stderr,

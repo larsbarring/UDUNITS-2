@@ -3996,6 +3996,11 @@ ut_get_converter(
 		}
 	    }				/* got necessary product converters */
 	}				/* neither unit is a timestamp */
+	else if (!IS_TIMESTAMP(from) || !IS_TIMESTAMP(to)) {
+	    ut_set_status(UT_MEANINGLESS);
+	    ut_handle_error_message("ut_get_converter(): Units not convertible "
+		"(only one is a timestamp unit)");
+	}
 	else {
 	    cv_converter*	toSeconds =
                 ut_get_converter(from->timestamp.unit,

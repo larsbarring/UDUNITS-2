@@ -1341,6 +1341,23 @@ test_utAreConvertible(void)
     CU_ASSERT_EQUAL(ut_are_convertible(radian, unit), 1);
     ut_free(unit);
 
+    /* Issue #205: ut_get_converter() must agree with ut_are_convertible()
+     * when only one unit is a timestamp unit. It treated both as timestamp
+     * units, returning a bogus converter or reading out of bounds. */
+    {
+        ut_unit* const others[] = {second, meter, hertz, watt};
+        size_t         i;
+
+        for (i = 0; i < sizeof(others)/sizeof(others[0]); i++) {
+            CU_ASSERT_PTR_NULL(ut_get_converter(secondsSinceTheEpoch,
+                others[i]));
+            CU_ASSERT_EQUAL(ut_get_status(), UT_MEANINGLESS);
+            CU_ASSERT_PTR_NULL(ut_get_converter(others[i],
+                secondsSinceTheEpoch));
+            CU_ASSERT_EQUAL(ut_get_status(), UT_MEANINGLESS);
+        }
+    }
+
     CU_ASSERT_EQUAL(ut_are_convertible(NULL, meter), 0);
     CU_ASSERT_EQUAL(ut_get_status(), UT_BAD_ARG);
 }
